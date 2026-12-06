@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=DKST Even Capture
+Comment=EvenHub simulator and transparent video recorder
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/dkst-even-capture %u
+Terminal=false
+Type=Application
+Icon=dkst-even-capture
+Categories=Utility;
+StartupWMClass=dkst-even-capture
+
+ 

@@ -1,0 +1,11 @@
+arrow_downward
+arrow_upward
+folder_open
+link
+more_horiz
+radio_button_checked
+save
+smartphone
+stop_circle
+touch_app
+visibility

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>DKST Even Capture</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <main class="workspace">
+    <div class="toolbar">
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-mark icon" aria-hidden="true">visibility</span>
+          <h1>DKST <span>Even Capture</span></h1>
+        </div>
+        <div class="app-actions">
+          <span id="connection-status" class="status" role="status"><span class="status-dot"></span><span id="connection-label">Not connected</span></span>
+          <button id="theme" class="theme-switch" type="button" aria-label="Switch to light theme">Light</button>
+        </div>
+      </header>
+
+      <section class="connection" aria-label="Plugin connection">
+        <form id="connect-form" class="connection-form" novalidate>
+          <div class="address">
+            <span class="icon" aria-hidden="true">link</span>
+            <input id="url" type="url" aria-label="Plugin web app URL" placeholder="http://localhost:5173" autocomplete="off" spellcheck="false" required>
+          </div>
+          <button id="connect" class="button primary" type="submit">Connect</button>
+        </form>
+        <button id="disconnect" class="button secondary" type="button" hidden>Disconnect</button>
+        <button id="folder" class="button secondary" type="button"><span class="icon" aria-hidden="true">folder_open</span>Project Folder</button>
+        <button id="run-project" class="button secondary" type="button" hidden>Run</button>
+      </section>
+    </div>
+
+    <div class="preview-grid">
+      <section class="panel phone-panel" aria-labelledby="phone-title">
+        <header class="panel-header">
+          <h2 id="phone-title"><span class="icon" aria-hidden="true">smartphone</span>Phone Preview</h2>
+          <label class="preset"><span class="sr-only">Phone preset</span>
+            <select id="preset">
+              <option value="iphone">iPhone 17 Pro</option>
+              <option value="galaxy">Galaxy S26</option>
+            </select>
+          </label>
+        </header>
+        <div class="phone-stage">
+          <div id="phone-frame" class="phone-frame">
+            <div id="phone-browser" class="phone-browser" aria-label="Plugin mobile browser" hidden></div>
+            <div id="phone-empty" class="empty"><span class="icon" aria-hidden="true">smartphone</span><span>Waiting for phone preview</span></div>
+          </div>
+        </div>
+        <footer class="phone-meta"><span id="phone-resolution">1206 × 2622</span><span id="phone-ratio">9 : 19.57</span></footer>
+      </section>
+
+      <section class="panel glasses-panel" aria-labelledby="glasses-title">
+        <header class="panel-header">
+          <h2 id="glasses-title"><span class="icon" aria-hidden="true">visibility</span>Glasses Preview</h2>
+          <span class="resolution">576 × 288</span>
+        </header>
+        <div class="glasses-stage">
+          <div id="glasses-display" class="glasses-frame" tabindex="-1" role="region" aria-label="Glasses display" aria-describedby="glasses-shortcuts" aria-keyshortcuts="ArrowUp ArrowDown Enter Shift+Enter">
+            <img id="glasses-image" alt="EvenHub glasses preview" hidden>
+            <div id="glasses-empty" class="empty"><span class="icon" aria-hidden="true">visibility</span><span>Waiting for glasses preview</span></div>
+          </div>
+        </div>
+
+        <div class="controls" role="group" aria-label="Glasses controls">
+          <button class="control" data-action="up" aria-label="Up" title="Up (↑)"><span class="icon" aria-hidden="true">arrow_upward</span><span>Up</span></button>
+          <button class="control" data-action="down" aria-label="Down" title="Down (↓)"><span class="icon" aria-hidden="true">arrow_downward</span><span>Down</span></button>
+          <button class="control" data-action="click" aria-label="Tap" title="Tap (Enter)"><span class="icon" aria-hidden="true">touch_app</span><span>Tap</span></button>
+          <button class="control" data-action="double_click" aria-label="Double Tap" title="Double Tap (Shift + Enter)"><span class="control-glyph" aria-hidden="true">×2</span><span>Double Tap</span></button>
+          <button class="control" id="hold" aria-label="Long Press" title="Long Press (hold Enter)"><span class="icon" aria-hidden="true">radio_button_checked</span><span>Long Press</span></button>
+          <button class="control" data-action="context_menu" aria-label="Context Menu" title="Context Menu"><span class="icon" aria-hidden="true">more_horiz</span><span>Menu</span></button>
+        </div>
+
+        <p id="glasses-shortcuts" class="glasses-shortcuts">Focus the display · <kbd>↑</kbd><kbd>↓</kbd> Navigate · <kbd>Enter</kbd> Tap · <kbd>Shift</kbd>+<kbd>Enter</kbd> Double Tap · Hold <kbd>Enter</kbd> for Long Press</p>
+
+        <footer class="record-bar">
+          <div class="clip-status">
+            <span id="timer">00:00</span>
+            <span class="record-format">ProRes 4444 · Alpha</span>
+          </div>
+          <div class="record-actions">
+            <button id="discard" class="button secondary" type="button" hidden>Discard</button>
+            <button id="save" class="button primary" type="button" hidden><span class="icon" aria-hidden="true">save</span>Save</button>
+            <button id="record" class="button record" type="button" disabled><span id="record-icon" class="icon" aria-hidden="true">radio_button_checked</span><span id="record-label">Record</span></button>
+          </div>
+        </footer>
+      </section>
+    </div>
+    <footer class="workspace-footer">
+      <p id="notice" class="notice" role="status" hidden></p>
+      <details id="project" class="project" hidden>
+        <summary><span>Development Log</span><span id="project-name"></span></summary>
+        <pre id="project-log" tabindex="0" aria-label="Development Log"></pre>
+      </details>
+    </footer>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

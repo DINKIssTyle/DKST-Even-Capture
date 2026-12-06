@@ -1,0 +1,17 @@
+{
+	"fixed": {
+		"file_version": "0.1.4",
+		"product_version": "0.1.4"
+	},
+	"info": {
+		"0409": {
+			"FileVersion": "0.1.4",
+			"ProductVersion": "0.1.4",
+			"CompanyName": "DINKI'ssTyle",
+			"FileDescription": "EvenHub simulator and transparent video recorder",
+			"LegalCopyright": "© 2026 DINKI'ssTyle",
+			"ProductName": "DKST Even Capture",
+			"Comments": "EvenHub simulator and transparent video recorder"
+		}
+	}
+}

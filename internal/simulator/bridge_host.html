@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>DKST Even Capture relay</title>
+<script>
+const send = (path, body) => fetch(path, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+});
+window._listenEvenAppMessage = (...args) => {
+    void send("event", args).catch(console.error);
+};
+async function relay() {
+    while (typeof window.flutter_inappwebview?.callHandler !== "function") {
+        await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    while (true) {
+        try {
+            const response = await fetch("next", {cache: "no-store"});
+            if (response.status === 204) continue;
+            if (!response.ok) return;
+            const {id, args} = await response.json();
+            let reply;
+            try {
+                const value = await window.flutter_inappwebview.callHandler(...args);
+                reply = {id, value: value ?? null};
+            } catch (error) {
+                reply = {id, error: typeof error === "string" ? error : error?.message ?? String(error)};
+            }
+            await send("reply", reply);
+        } catch (error) {
+            console.error("DKST relay disconnected", error);
+            return;
+        }
+    }
+}
+void relay();
+</script>
+</html>

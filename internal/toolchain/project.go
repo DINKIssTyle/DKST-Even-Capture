@@ -23,7 +23,14 @@ var (
 )
 
 func CleanLog(p *Process) string {
-	return ansi.ReplaceAllString(p.Log.String(), "")
+	return CleanLogText(&p.Log)
+}
+
+func CleanLogText(l *Log) string {
+	if l == nil {
+		return ""
+	}
+	return ansi.ReplaceAllString(l.String(), "")
 }
 
 func LaunchProject(dir string) (*Process, error) {

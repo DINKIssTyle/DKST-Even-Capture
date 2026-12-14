@@ -5,6 +5,10 @@
 // @ts-ignore: Unused imports
 import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wailsio/runtime";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as toolchain$0 from "../toolchain/models.js";
+
 export function ChooseFolder(): $CancellablePromise<string> {
     return $Call.ByID(3723260275);
 }
@@ -29,12 +33,20 @@ export function Input(action: string): $CancellablePromise<void> {
     return $Call.ByID(1906864866, action);
 }
 
+export function InspectProject(folder: string): $CancellablePromise<toolchain$0.ProjectInfo> {
+    return $Call.ByID(519333507, folder);
+}
+
 export function LaunchProject(folder: string): $CancellablePromise<string> {
     return $Call.ByID(4063885490, folder);
 }
 
 export function LayoutPhone(x: number, y: number, width: number, height: number, cssWidth: number, cssHeight: number): $CancellablePromise<void> {
     return $Call.ByID(2691444452, x, y, width, height, cssWidth, cssHeight);
+}
+
+export function PackageProject(folder: string, customVersion: string): $CancellablePromise<toolchain$0.PackageResult> {
+    return $Call.ByID(2691852671, folder, customVersion);
 }
 
 export function ProjectLog(): $CancellablePromise<string> {
@@ -47,6 +59,10 @@ export function RecordingFinished(): $CancellablePromise<boolean> {
 
 export function SaveRecording(): $CancellablePromise<string> {
     return $Call.ByID(1646896070);
+}
+
+export function SaveStill(): $CancellablePromise<string> {
+    return $Call.ByID(2359481399);
 }
 
 export function SetLightTheme(light: boolean): $CancellablePromise<void> {

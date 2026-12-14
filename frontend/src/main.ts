@@ -6,7 +6,14 @@ const url = get<HTMLInputElement>("url");
 const form = get<HTMLFormElement>("connect-form");
 const connect = get<HTMLButtonElement>("connect");
 const disconnect = get<HTMLButtonElement>("disconnect");
+const dividerPackage = get<HTMLSpanElement>("divider-package");
+const packageGroup = get<HTMLDivElement>("package-group");
+const versionBadge = get<HTMLButtonElement>("version-badge");
+const versionInput = get<HTMLInputElement>("version-input");
+const packageButton = get<HTMLButtonElement>("package");
 const folder = get<HTMLButtonElement>("folder");
+const dividerRun = get<HTMLSpanElement>("divider-run");
+const runGroup = get<HTMLDivElement>("run-group");
 const runProject = get<HTMLButtonElement>("run-project");
 const project = get<HTMLDetailsElement>("project");
 const projectName = get<HTMLSpanElement>("project-name");
@@ -19,6 +26,7 @@ const preset = get<HTMLSelectElement>("preset");
 const phoneFrame = get<HTMLDivElement>("phone-frame");
 const phoneResolution = get<HTMLSpanElement>("phone-resolution");
 const phoneRatio = get<HTMLSpanElement>("phone-ratio");
+const capture = get<HTMLButtonElement>("capture");
 const record = get<HTMLButtonElement>("record");
 const recordIcon = get<HTMLSpanElement>("record-icon");
 const recordLabel = get<HTMLSpanElement>("record-label");
@@ -41,6 +49,11 @@ let session = 0;
 let busy = false;
 let busyLabel = "";
 let selectedFolder = "";
+let projectVersion = "";
+let customVersion = "";
+let editingVersion = false;
+let versionError = false;
+let canPackage = false;
 let recording = false;
 let pending = false;
 let startedAt = 0;
@@ -55,12 +68,28 @@ function updateUI() {
     connect.disabled = busy || recording;
     disconnect.hidden = !simulatorStarted && !selectedFolder;
     disconnect.disabled = busy || recording;
+    const showPackage = Boolean(selectedFolder) && canPackage;
+    dividerPackage.hidden = !showPackage;
+    packageGroup.hidden = !showPackage;
+    versionBadge.hidden = editingVersion;
+    versionInput.hidden = !editingVersion;
+    const shownVersion = customVersion || projectVersion;
+    versionBadge.textContent = shownVersion ? "v" + shownVersion : "v—";
+    versionBadge.dataset.custom = String(Boolean(customVersion));
+    versionBadge.title = customVersion
+        ? `Custom version v${customVersion} (click to edit; clear to auto-increment)`
+        : "Current version (Package increments +0.01; click to enter custom version)";
+    versionBadge.disabled = busy || recording;
+    versionInput.disabled = busy || recording;
+    packageButton.disabled = busy || recording || !showPackage;
     folder.disabled = busy || recording;
-    runProject.hidden = !selectedFolder;
+    dividerRun.hidden = !selectedFolder;
+    runGroup.hidden = !selectedFolder;
     runProject.disabled = busy || recording;
     url.disabled = busy || recording;
     glassesDisplay.tabIndex = connected && !busy ? 0 : -1;
     controls.forEach(button => { button.disabled = !connected || busy; });
+    capture.disabled = busy || recording || !connected;
     record.hidden = pending;
     record.disabled = busy || (!connected && !recording);
     record.dataset.recording = String(recording);
@@ -195,12 +224,90 @@ folder.addEventListener("click", () => void act(async () => {
     const path = await Service.ChooseFolder();
     if (!path) return;
     selectedFolder = path;
+    customVersion = "";
+    editingVersion = false;
+    const info = await Service.InspectProject(path);
+    projectVersion = info.version;
+    canPackage = info.hasAppJson;
     projectName.textContent = path.split("/").pop() || path;
     projectName.title = path;
     project.hidden = false;
     updateUI();
     runProject.focus();
 }));
+
+function commitVersionEdit(): boolean {
+    if (!editingVersion) return true;
+    editingVersion = false;
+    const raw = versionInput.value.trim().replace(/^[vV]/, "").trim();
+    if (!raw) {
+        customVersion = "";
+        versionError = false;
+        updateUI();
+        return true;
+    }
+    if (!/^[0-9]+(?:\.[0-9]+)+$/.test(raw)) {
+        versionError = true;
+        message("Enter a valid numeric version (e.g. 0.1.8).", true);
+        updateUI();
+        return false;
+    }
+    customVersion = raw;
+    versionError = false;
+    message();
+    updateUI();
+    return true;
+}
+
+function cancelVersionEdit() {
+    if (!editingVersion) return;
+    editingVersion = false;
+    versionError = false;
+    updateUI();
+}
+
+versionBadge.addEventListener("click", () => {
+    if (busy || recording || !canPackage) return;
+    editingVersion = true;
+    versionError = false;
+    versionInput.value = customVersion || projectVersion;
+    updateUI();
+    versionInput.focus();
+    versionInput.select();
+});
+
+versionInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        commitVersionEdit();
+    } else if (event.key === "Escape") {
+        event.preventDefault();
+        cancelVersionEdit();
+        versionBadge.focus();
+    }
+});
+
+versionInput.addEventListener("blur", () => { commitVersionEdit(); });
+
+packageButton.addEventListener("click", () => {
+    if (!commitVersionEdit() || versionError) {
+        versionError = false;
+        return;
+    }
+    void act(async () => {
+        busyLabel = "Packaging…";
+        updateUI();
+        try {
+            const result = await Service.PackageProject(selectedFolder, customVersion);
+            projectVersion = result.version;
+            customVersion = "";
+            message(`Packaged ${result.packageFile} (v${result.version})`);
+        } catch (error) {
+            project.open = true;
+            throw error;
+        }
+    });
+});
 
 runProject.addEventListener("click", () => void act(async () => {
     busyLabel = "Starting dev server…";
@@ -230,6 +337,10 @@ disconnect.addEventListener("click", () => void act(async () => {
     project.open = false;
     projectLog.textContent = "";
     selectedFolder = "";
+    projectVersion = "";
+    customVersion = "";
+    editingVersion = false;
+    canPackage = false;
 }));
 
 preset.addEventListener("change", () => {
@@ -354,6 +465,11 @@ async function stopClip() {
     updateUI();
     await saveClip();
 }
+
+capture.addEventListener("click", () => void act(async () => {
+    const path = await Service.SaveStill();
+    if (path) message("Saved to " + path);
+}));
 
 record.addEventListener("click", () => void act(async () => {
     if (recording) {

@@ -22,16 +22,30 @@
       </header>
 
       <section class="connection" aria-label="Plugin connection">
-        <form id="connect-form" class="connection-form" novalidate>
-          <div class="address">
-            <span class="icon" aria-hidden="true">link</span>
-            <input id="url" type="url" aria-label="Plugin web app URL" placeholder="http://localhost:5173" autocomplete="off" spellcheck="false" required>
-          </div>
-          <button id="connect" class="button primary" type="submit">Connect</button>
-        </form>
-        <button id="disconnect" class="button secondary" type="button" hidden>Disconnect</button>
-        <button id="folder" class="button secondary" type="button"><span class="icon" aria-hidden="true">folder_open</span>Project Folder</button>
-        <button id="run-project" class="button secondary" type="button" hidden>Run</button>
+        <div class="toolbar-group toolbar-connect">
+          <form id="connect-form" class="connection-form" novalidate>
+            <div class="address">
+              <span class="icon" aria-hidden="true">link</span>
+              <input id="url" type="url" aria-label="Plugin web app URL" placeholder="http://localhost:5173" autocomplete="off" spellcheck="false" required>
+            </div>
+            <button id="connect" class="button primary" type="submit">Connect</button>
+          </form>
+          <button id="disconnect" class="button secondary" type="button" hidden>Disconnect</button>
+        </div>
+        <span id="divider-package" class="toolbar-divider" aria-hidden="true" hidden></span>
+        <div id="package-group" class="toolbar-group toolbar-package" hidden>
+          <button id="version-badge" class="button secondary version-badge" type="button" title="Click to enter custom version">v0.0.0</button>
+          <input id="version-input" class="version-input" type="text" aria-label="Custom package version" placeholder="0.1.0" autocomplete="off" spellcheck="false" hidden>
+          <button id="package" class="button secondary" type="button"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12L4 7.5"/></svg>Package</button>
+        </div>
+        <span class="toolbar-divider" aria-hidden="true"></span>
+        <div class="toolbar-group">
+          <button id="folder" class="button secondary" type="button"><span class="icon" aria-hidden="true">folder_open</span>Project Folder</button>
+        </div>
+        <span id="divider-run" class="toolbar-divider" aria-hidden="true" hidden></span>
+        <div id="run-group" class="toolbar-group" hidden>
+          <button id="run-project" class="button secondary" type="button">Run</button>
+        </div>
       </section>
     </div>
 
@@ -86,6 +100,7 @@
           <div class="record-actions">
             <button id="discard" class="button secondary" type="button" hidden>Discard</button>
             <button id="save" class="button primary" type="button" hidden><span class="icon" aria-hidden="true">save</span>Save</button>
+            <button id="capture" class="button secondary" type="button" disabled title="Save transparent PNG"><svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h2l1.4-2h4.2l1.4 2h2A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9z"/><circle cx="12" cy="13" r="3.5"/></svg>Capture</button>
             <button id="record" class="button record" type="button" disabled><span id="record-icon" class="icon" aria-hidden="true">radio_button_checked</span><span id="record-label">Record</span></button>
           </div>
         </footer>
